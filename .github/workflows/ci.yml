@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The org rulesets require this job as the `ci` status check on main.
+  # Replace the README check with the package's build and tests, keeping the job name.
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the README
+        run: |
+          if [ ! -f README.md ] || ! grep -q '[^[:space:]]' README.md; then
+            echo "::error::README.md is missing or has no text."
+            exit 1
+          fi
