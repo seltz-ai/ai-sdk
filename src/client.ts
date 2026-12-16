@@ -16,6 +16,12 @@ export interface SeltzToolSettings {
 
 const DEFAULT_BASE_URL = 'https://api.seltz.ai';
 
+// tsup and vitest replace this with the version in package.json.
+declare const __SELTZ_AI_SDK_VERSION__: string;
+
+// Analytics read the first word of the user agent, so it must not contain spaces.
+const USER_AGENT = `seltz-ai-sdk/${__SELTZ_AI_SDK_VERSION__}`;
+
 /** Error returned by the Seltz API. */
 export class SeltzAPIError extends Error {
   readonly status: number;
@@ -56,6 +62,7 @@ export async function seltzRequest<T>(
     headers: {
       'content-type': 'application/json',
       'x-api-key': resolveApiKey(settings.apiKey),
+      'user-agent': USER_AGENT,
     },
     body: JSON.stringify(body),
     signal: abortSignal,
