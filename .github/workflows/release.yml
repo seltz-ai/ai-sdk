@@ -4,6 +4,12 @@ name: Release
 # publishing only works for a package that already exists, so a maintainer
 # publishes the first version by hand and then adds this repository as a
 # trusted publisher (workflow release.yml, environment npm) on npmjs.com.
+#
+# Two settings matter when adding the trusted publisher:
+# - Allow "npm publish". Since September 2026 a new trusted publisher allows
+#   only "npm stage publish" by default, and this workflow runs npm publish.
+# - Add it just before the first release made from GitHub. A new trusted
+#   publisher expires unless a publish through it succeeds within 2 days.
 
 on:
   release:
